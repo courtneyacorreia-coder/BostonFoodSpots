@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boston Restaurant Guide</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --surface: #fffdf8;
+      --ink: #20231f;
+      --muted: #686d66;
+      --accent: #8f3f2d;
+      --accent-dark: #682b1f;
+      --line: #ded7ca;
+      --green: #40634b;
+      --shadow: 0 10px 28px rgba(54, 42, 28, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 54px 22px 36px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.22), transparent 28%),
+        linear-gradient(135deg, #773222, #a8523a);
+      color: white;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 5vw, 4.5rem);
+      line-height: .95;
+      letter-spacing: -0.045em;
+    }
+    .subtitle { max-width: 760px; margin: 0; font-size: 1.05rem; line-height: 1.55; opacity: .92; }
+    .origin {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 20px; padding: 9px 13px; border-radius: 999px;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+      font-size: .92rem;
+    }
+    main { padding: 26px 22px 60px; }
+    .controls {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245,241,232,.94); backdrop-filter: blur(12px);
+      padding: 14px 0 16px; border-bottom: 1px solid var(--line);
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(130px, .7fr));
+      gap: 10px;
+    }
+    input, select, button {
+      width: 100%; min-height: 44px; border: 1px solid var(--line);
+      border-radius: 12px; padding: 0 12px; background: var(--surface);
+      color: var(--ink); font: inherit;
+    }
+    input:focus, select:focus, button:focus { outline: 3px solid rgba(143,63,45,.18); border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 700; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    .summary {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 22px 0 14px; color: var(--muted);
+    }
+    .summary strong { color: var(--ink); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      display: flex; flex-direction: column; min-height: 100%;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      box-shadow: var(--shadow); overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 15px 34px rgba(54,42,28,.14); }
+    .card.visited { border-color: rgba(64,99,75,.6); }
+    .card.visited .card-top { background: #edf4ee; }
+    .card-top { padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+    .title-row { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    h2 { margin: 0; font-size: 1.28rem; line-height: 1.2; }
+    .price { color: var(--accent); font-weight: 800; white-space: nowrap; }
+    .address { margin-top: 7px; color: var(--muted); font-size: .88rem; }
+    .card-body { display: flex; flex-direction: column; flex: 1; padding: 16px 20px 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .chip { padding: 5px 8px; border-radius: 999px; background: #efe9de; color: #504d47; font-size: .75rem; font-weight: 700; }
+    .details { display: grid; gap: 10px; margin: 0 0 14px; }
+    .detail { display: grid; grid-template-columns: 90px 1fr; gap: 8px; font-size: .88rem; line-height: 1.4; }
+    .label { color: var(--muted); font-weight: 700; }
+    .notes { margin: 0 0 10px; line-height: 1.48; color: #42463f; font-size: .92rem; }
+    .rec { margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #d7a35f; color: #555149; font-size: .88rem; line-height: 1.45; }
+    .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: auto; align-items: center; }
+    .map-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 42px; padding: 0 12px; border-radius: 11px;
+      background: var(--accent); color: white; text-decoration: none; font-weight: 800; font-size: .88rem;
+    }
+    .map-link:hover { background: var(--accent-dark); }
+    .visited-toggle { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: .85rem; font-weight: 700; color: var(--green); }
+    .visited-toggle input { width: 20px; min-height: 20px; accent-color: var(--green); }
+    .empty { grid-column: 1 / -1; padding: 50px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+    .disclaimer { margin-top: 28px; padding: 18px; border-radius: 14px; background: #ebe5da; color: #5b5b54; font-size: .82rem; line-height: 1.5; }
+    @media (max-width: 980px) {
+      .controls-grid { grid-template-columns: repeat(2, 1fr); }
+      .controls-grid input { grid-column: 1 / -1; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      header { padding-top: 38px; }
+      .controls { position: static; }
+      .controls-grid, .cards { grid-template-columns: 1fr; }
+      .controls-grid input { grid-column: auto; }
+      .summary { align-items: flex-start; flex-direction: column; }
+      .card-actions { grid-template-columns: 1fr; }
+      .visited-toggle { justify-content: center; padding-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Where Should We Eat?</h1>
+    <p class="subtitle">A personal Boston restaurant guide for breakfast, brunch, lunch, dinner, desserts and easy nights in.</p>
+    <div class="origin">📍 Distances estimated from 151 Tremont Street, Boston</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap controls-grid">
+    <input id="search" type="search" placeholder="Search restaurants, cuisines or dishes…" aria-label="Search restaurants" />
+    <select id="mealFilter" aria-label="Filter by meal"><option value="">All meals</option></select>
+    <select id="deliveryFilter" aria-label="Filter by delivery"><option value="">All delivery options</option></select>
+    <select id="priceFilter" aria-label="Filter by price">
+      <option value="">All prices</option><option value="$">$</option><option value="$$">$$</option><option value="$$$">$$$</option>
+    </select>
+    <select id="visitFilter" aria-label="Filter by visit status">
+      <option value="">All places</option><option value="visited">Been there</option><option value="new">Not yet visited</option>
+    </select>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="summary">
+      <div><strong id="resultCount">0</strong> restaurant options</div>
+      <button id="resetBtn" type="button">Reset filters</button>
+    </div>
+    <section id="cards" class="cards" aria-live="polite"></section>
+    <div class="disclaimer">
+      Distances and walking times are approximate. Restaurant hours, menus, prices and delivery partners can change, so confirm before ordering or visiting. “Been there” selections are saved only in the current browser using local storage.
+    </div>
+  </div>
+</main>
+
+<script>
+const restaurants = [{"name": "Bakey", "address": "151 Tremont St, Boston, MA", "distance": "Same building", "distance_num": 0.0, "delivery": "Direct online ordering; third-party availability may vary", "delivery_type": "Direct / Third-party", "cuisine": "Israeli bakery & café", "meals": ["Breakfast", "Lunch", "Coffee / Dessert"], "price": "$", "price_text": "$5–$20 per person", "notes": "Babka, pastries, burekas, sandwiches and coffee. The easiest option on the list.", "recommendation": "Try the chocolate babka or a savory bureka."}, {"name": "Café Bonjour", "address": "55 Temple Pl, Boston, MA", "distance": "0.2 mi / ~4 min walk", "distance_num": 0.2, "delivery": "Third-party delivery", "delivery_type": "Third-party", "cuisine": "Brunch & café", "meals": ["Breakfast", "Brunch", "Lunch"], "price": "$$", "price_text": "$15–$30 per person", "notes": "Popular downtown brunch spot with pancakes, French toast, eggs and crêpes.", "recommendation": "Good nearby sit-down breakfast."}, {"name": "Avana Sushi", "address": "42 Beach St, Boston, MA", "distance": "0.5 mi / ~10 min walk", "distance_num": 0.5, "delivery": "Direct pickup and delivery available", "delivery_type": "Direct", "cuisine": "Japanese / sushi", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$$", "price_text": "$15–$40 per person", "notes": "Casual Chinatown sushi with platters that work well for an easy night in.", "recommendation": "The approximately $40 sushi platter is a good shareable option."}, {"name": "El Jefe’s Taqueria", "address": "80 Boylston St, Boston, MA", "distance": "0.5 mi / ~10 min walk", "distance_num": 0.5, "delivery": "Third-party delivery", "delivery_type": "Third-party", "cuisine": "Mexican", "meals": ["Lunch", "Dinner", "Late Night", "Delivery"], "price": "$", "price_text": "$10–$20 per person", "notes": "Fast-casual burritos, bowls, tacos and quesadillas.", "recommendation": "Reliable casual meal close to Boston Common."}, {"name": "Greco", "address": "1 Milk St, Boston, MA", "distance": "0.5 mi / ~10 min walk", "distance_num": 0.5, "delivery": "Direct online ordering and third-party delivery", "delivery_type": "Direct / Third-party", "cuisine": "Greek", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$", "price_text": "$12–$25 per person", "notes": "Fast-casual gyros, pitas, plates, salads and Greek fries.", "recommendation": "Great for an easy lunch or delivery night."}, {"name": "Mamaleh’s Delicatessen", "address": "High Street Place, 100 High St, Boston, MA", "distance": "0.7 mi / ~14 min walk", "distance_num": 0.7, "delivery": "Direct ordering; delivery availability depends on location", "delivery_type": "Direct / Third-party", "cuisine": "Jewish deli", "meals": ["Breakfast", "Lunch", "Delivery"], "price": "$$", "price_text": "$15–$30 per person", "notes": "Bagels, pastrami, corned beef, smoked fish and deli classics.", "recommendation": "Try a pastrami or corned beef sandwich."}, {"name": "Tatte Bakery & Café", "address": "125 Summer St, Boston, MA", "distance": "0.7 mi / ~14 min walk", "distance_num": 0.7, "delivery": "Direct online ordering and third-party delivery", "delivery_type": "Direct / Third-party", "cuisine": "Mediterranean café & bakery", "meals": ["Breakfast", "Brunch", "Lunch", "Coffee / Dessert", "Delivery"], "price": "$$", "price_text": "$10–$30 per person", "notes": "Shakshuka, breakfast plates, sandwiches, bowls, pastries and coffee.", "recommendation": "One of the most versatile options for breakfast or lunch."}, {"name": "The Smoke Shop BBQ", "address": "343 Congress St, Boston, MA", "distance": "1.0 mi / ~20 min walk", "distance_num": 1.0, "delivery": "Direct online ordering and third-party delivery", "delivery_type": "Direct / Third-party", "cuisine": "Barbecue", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$$", "price_text": "$20–$45 per person", "notes": "Brisket, ribs, pulled pork, wings and Southern-style sides.", "recommendation": "Good group order; get several meats and sides to share."}, {"name": "Quattro", "address": "264 Hanover St, Boston, MA", "distance": "1.0 mi / ~20 min walk", "distance_num": 1.0, "delivery": "Third-party delivery and takeout", "delivery_type": "Third-party", "cuisine": "Italian", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$$", "price_text": "$20–$45 per person", "notes": "North End pizzas, pasta, rotisserie meats and Italian staples.", "recommendation": "A casual alternative to a more formal North End dinner."}, {"name": "Modern Pastry", "address": "257 Hanover St, Boston, MA", "distance": "1.0 mi / ~20 min walk", "distance_num": 1.0, "delivery": "DoorDash and Grubhub", "delivery_type": "Third-party", "cuisine": "Italian bakery", "meals": ["Breakfast", "Coffee / Dessert", "Late Night", "Delivery"], "price": "$", "price_text": "$5–$20 per person", "notes": "Cannoli, lobster tails, cakes, cookies, pastries and coffee.", "recommendation": "Order the cannoli filled to order."}, {"name": "TABLE Mercato", "address": "441 Hanover St, Boston, MA", "distance": "1.2 mi / ~24 min walk", "distance_num": 1.2, "delivery": "Uber delivery; pickup also available", "delivery_type": "Third-party", "cuisine": "Italian sandwiches", "meals": ["Lunch", "Delivery"], "price": "$$", "price_text": "$18–$30 per person", "notes": "Large focaccia sandwiches, chips, onion dip, cookies and cannoli.", "recommendation": "Expect possible waits at peak lunch and weekend times."}, {"name": "Carmelina’s", "address": "307 Hanover St, Boston, MA", "distance": "1.1 mi / ~22 min walk", "distance_num": 1.1, "delivery": "Primarily dine-in; takeout or third-party availability may vary", "delivery_type": "Limited / Third-party", "cuisine": "Italian / Sicilian", "meals": ["Lunch", "Dinner"], "price": "$$$", "price_text": "$35–$70 per person", "notes": "Small, popular North End restaurant known for rich Sicilian-inspired pasta.", "recommendation": "Order the Sunday Macaroni."}, {"name": "Barcelona Wine Bar", "address": "525 Tremont St, Boston, MA", "distance": "1.1 mi / ~22 min walk", "distance_num": 1.1, "delivery": "Direct online ordering; third-party availability may vary", "delivery_type": "Direct / Third-party", "cuisine": "Spanish tapas", "meals": ["Brunch", "Dinner", "Drinks"], "price": "$$$", "price_text": "$40–$80 per person", "notes": "Shareable tapas, paella, charcuterie, wine and sangria.", "recommendation": "Best for a lively dinner with several shared plates."}, {"name": "Sì Cara", "address": "425 Massachusetts Ave, Cambridge, MA", "distance": "2.2 mi / ~15 min drive", "distance_num": 2.2, "delivery": "Third-party delivery or pickup", "delivery_type": "Third-party", "cuisine": "Pizza / Italian", "meals": ["Dinner", "Drinks", "Delivery"], "price": "$$", "price_text": "$25–$50 per person", "notes": "Wood-fired pizza, snacks and cocktails in Central Square.", "recommendation": "Try the pizza, white bean dip and espresso martini."}, {"name": "La Neta", "address": "255 Newbury St, Boston, MA", "distance": "1.5 mi / ~30 min walk", "distance_num": 1.5, "delivery": "Direct pickup and delivery available", "delivery_type": "Direct", "cuisine": "Mexican", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$", "price_text": "$10–$25 per person", "notes": "Fast-casual tacos, burritos, quesadillas, guacamole and churros.", "recommendation": "Good casual stop while walking Newbury Street."}, {"name": "Crazy Good Kitchen", "address": "268 Newbury St, Boston, MA", "distance": "1.5 mi / ~30 min walk", "distance_num": 1.5, "delivery": "Direct online ordering and third-party delivery", "delivery_type": "Direct / Third-party", "cuisine": "Burgers & American", "meals": ["Lunch", "Dinner", "Delivery"], "price": "$$", "price_text": "$15–$30 per person", "notes": "Loaded burgers, fried chicken sandwiches, wings and shakes.", "recommendation": "Best when they want something indulgent and casual."}, {"name": "Buttermilk & Bourbon", "address": "160 Commonwealth Ave, Boston, MA", "distance": "1.4 mi / ~28 min walk", "distance_num": 1.4, "delivery": "Direct takeout and delivery available", "delivery_type": "Direct", "cuisine": "Southern / New Orleans", "meals": ["Brunch", "Dinner", "Drinks", "Delivery"], "price": "$$$", "price_text": "$35–$70 per person", "notes": "Fried chicken, biscuits, Southern small plates and cocktails.", "recommendation": "Get the biscuits and fried chicken to share."}, {"name": "Café Luna", "address": "612 Main St, Cambridge, MA", "distance": "2.0 mi / ~15 min drive", "distance_num": 2.0, "delivery": "Limited; primarily dine-in and pickup", "delivery_type": "Limited / Third-party", "cuisine": "Brunch", "meals": ["Breakfast", "Brunch", "Lunch"], "price": "$$", "price_text": "$20–$40 per person", "notes": "Large brunch menu with pancakes, French toast, eggs Benedict and cocktails.", "recommendation": "Make a reservation; weekend brunch is popular."}, {"name": "bartaco Seaport", "address": "25 Thomson Pl, Boston, MA", "distance": "1.3 mi / ~26 min walk", "distance_num": 1.3, "delivery": "Direct pickup and delivery available", "delivery_type": "Direct", "cuisine": "Mexican / tacos", "meals": ["Lunch", "Dinner", "Drinks", "Delivery"], "price": "$$", "price_text": "$25–$50 per person", "notes": "Small tacos, rice bowls, margaritas and a lively coastal atmosphere.", "recommendation": "Order several tacos per person and share sides."}, {"name": "Blue Bottle Coffee", "address": "100 Federal St, Boston, MA", "distance": "0.7 mi / ~14 min walk", "distance_num": 0.7, "delivery": "Pickup; limited third-party delivery", "delivery_type": "Limited / Third-party", "cuisine": "Coffee & café", "meals": ["Breakfast", "Coffee / Dessert"], "price": "$", "price_text": "$5–$15 per person", "notes": "Specialty coffee, pastries and light café items.", "recommendation": "Good coffee stop while exploring downtown."}];
+
+const state = {
+  search: "",
+  meal: "",
+  delivery: "",
+  price: "",
+  visit: ""
+};
+
+const visited = JSON.parse(localStorage.getItem("bostonRestaurantVisited") || "{}");
+const cardsEl = document.getElementById("cards");
+const resultCountEl = document.getElementById("resultCount");
+
+function mapUrl(address) {
+  return "https://www.google.com/maps/dir/?api=1&origin=" +
+    encodeURIComponent("151 Tremont St, Boston, MA 02111") +
+    "&destination=" + encodeURIComponent(address) +
+    "&travelmode=walking";
+}
+
+function populateFilters() {
+  const meals = [...new Set(restaurants.flatMap(r => r.meals))].sort();
+  const deliveryTypes = [...new Set(restaurants.map(r => r.delivery_type))].sort();
+
+  const mealSelect = document.getElementById("mealFilter");
+  meals.forEach(meal => mealSelect.insertAdjacentHTML("beforeend", `<option value="${meal}">${meal}</option>`));
+
+  const deliverySelect = document.getElementById("deliveryFilter");
+  deliveryTypes.forEach(type => deliverySelect.insertAdjacentHTML("beforeend", `<option value="${type}">${type}</option>`));
+}
+
+function render() {
+  const query = state.search.trim().toLowerCase();
+
+  const filtered = restaurants
+    .filter(r => {
+      const haystack = [r.name, r.cuisine, r.notes, r.recommendation, ...r.meals].join(" ").toLowerCase();
+      const matchesSearch = !query || haystack.includes(query);
+      const matchesMeal = !state.meal || r.meals.includes(state.meal);
+      const matchesDelivery = !state.delivery || r.delivery_type === state.delivery;
+      const matchesPrice = !state.price || r.price === state.price;
+      const isVisited = !!visited[r.name];
+      const matchesVisit = !state.visit || (state.visit === "visited" ? isVisited : !isVisited);
+      return matchesSearch && matchesMeal && matchesDelivery && matchesPrice && matchesVisit;
+    })
+    .sort((a, b) => a.distance_num - b.distance_num);
+
+  resultCountEl.textContent = filtered.length;
+
+  if (!filtered.length) {
+    cardsEl.innerHTML = `<div class="empty"><strong>No matches found.</strong><br>Try clearing one of the filters.</div>`;
+    return;
+  }
+
+  cardsEl.innerHTML = filtered.map(r => {
+    const checked = visited[r.name] ? "checked" : "";
+    const visitedClass = visited[r.name] ? "visited" : "";
+    return `
+      <article class="card ${visitedClass}">
+        <div class="card-top">
+          <div class="title-row">
+            <h2>${r.name}</h2>
+            <div class="price" title="${r.price_text}">${r.price}</div>
+          </div>
+          <div class="address">${r.address}</div>
+        </div>
+        <div class="card-body">
+          <div class="chips">
+            <span class="chip">${r.cuisine}</span>
+            ${r.meals.map(m => `<span class="chip">${m}</span>`).join("")}
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Distance</span><span>${r.distance}</span></div>
+            <div class="detail"><span class="label">Delivery</span><span>${r.delivery}</span></div>
+            <div class="detail"><span class="label">Price</span><span>${r.price_text}</span></div>
+          </div>
+          <p class="notes">${r.notes}</p>
+          <p class="rec"><strong>What to know:</strong> ${r.recommendation}</p>
+          <div class="card-actions">
+            <a class="map-link" href="${mapUrl(r.address)}" target="_blank" rel="noopener">Directions</a>
+            <label class="visited-toggle">
+              <input type="checkbox" data-name="${r.name.replace(/"/g, '&quot;')}" ${checked}>
+              Been there
+            </label>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  document.querySelectorAll(".visited-toggle input").forEach(box => {
+    box.addEventListener("change", e => {
+      visited[e.target.dataset.name] = e.target.checked;
+      localStorage.setItem("bostonRestaurantVisited", JSON.stringify(visited));
+      render();
+    });
+  });
+}
+
+document.getElementById("search").addEventListener("input", e => { state.search = e.target.value; render(); });
+document.getElementById("mealFilter").addEventListener("change", e => { state.meal = e.target.value; render(); });
+document.getElementById("deliveryFilter").addEventListener("change", e => { state.delivery = e.target.value; render(); });
+document.getElementById("priceFilter").addEventListener("change", e => { state.price = e.target.value; render(); });
+document.getElementById("visitFilter").addEventListener("change", e => { state.visit = e.target.value; render(); });
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state.search = state.meal = state.delivery = state.price = state.visit = "";
+  document.getElementById("search").value = "";
+  document.getElementById("mealFilter").value = "";
+  document.getElementById("deliveryFilter").value = "";
+  document.getElementById("priceFilter").value = "";
+  document.getElementById("visitFilter").value = "";
+  render();
+});
+
+populateFilters();
+render();
+</script>
+</body>
+</html>
